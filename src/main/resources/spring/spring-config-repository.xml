@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd"
+       default-autowire="byName">
+    <bean id="flyConfig" class="fnote2.domain.config.FlyConfig">
+        <constructor-arg name="profile" value="${profile}"></constructor-arg>
+        <constructor-arg name="onLine" value="${onLine}"></constructor-arg>
+        <constructor-arg name="defaultUserZipPwd" value="${defaultUserZipPwd}"></constructor-arg>
+        <constructor-arg name="gitDirs" value="${gitDirs}"></constructor-arg>
+        <constructor-arg name="localMode" value="${localMode}"></constructor-arg>
+        <constructor-arg name="adminPins" value="${adminPins}"></constructor-arg>
+        <constructor-arg name="siteDomain" value="${siteDomain}"></constructor-arg>
+        <constructor-arg name="localSiteHost" value="${localSiteHost}"></constructor-arg>
+        <constructor-arg name="picBedUrl" value="${picBedUrl}"></constructor-arg>
+        <constructor-arg name="workSpaceList">
+            <list>
+                <bean class="fnote2.domain.entity.WorkSpace" p:name="gitHub" p:workType="file"/>
+                <bean class="fnote2.domain.entity.WorkSpace" p:name="person" p:workType="fly"/>
+                <bean class="fnote2.domain.entity.WorkSpace" p:name="company" p:workType="fly"/>
+            </list>
+        </constructor-arg>
+    </bean>
+    <bean id="pathService" class="fnote2.domain.infrastructure.RedirectPathServiceImpl">
+        <property name="rootDirPath" value="${rootDirPath}"></property>
+    </bean>
+    <bean id="userRepositoryFile" class="fnote2.domain.infrastructure.UserRepositoryByFile">
+        <property name="pathService" ref="pathService"></property>
+        <property name="userInfoCryptPwd" value="${deployConfig.userInfoCryptPwd}"></property>
+        <property name="defaultUserArticlePwd" value="${defaultUserArticlePwd}"></property>
+    </bean>
+    <!--用户仓库：SQLite 实现；userRepositoryFile 保留仅用于建用户数据目录；建表由 DbInitMain 负责-->
+    <bean id="userRepository" class="fnote2.domain.infrastructure.UserRepositoryByFile">
+        <property name="pathService" ref="pathService"></property>
+        <property name="userInfoCryptPwd" value="${deployConfig.userInfoCryptPwd}"></property>
+        <property name="defaultUserArticlePwd" value="${defaultUserArticlePwd}"></property>
+    </bean>
+
+    <bean id="articleRepositoryFile" name="articleNoteRepositoryFile"
+          class="fnote2.domain.infrastructure.ArticleRepositoryByFile">
+        <property name="pathService" ref="pathService"></property>
+    </bean>
+    <bean id="treeFactory" class="fnote2.tree.TreeFactory">
+        <property name="pathService" ref="pathService"></property>
+        <property name="articleLoad" ref="articleLoad"></property>
+        <property name="treeConfigMap">
+            <map>
+                <entry key="articles">
+                    <bean class="fnote2.tree.TreeConfig"
+                          p:target="_blank"
+                          p:sceneName="articles"
+                          p:addOutLine="false"
+                          p:addParent="false"
+                          p:delEmpty="false">
+                    </bean>
+                </entry>
+                <entry key="viewArticle">
+                    <bean class="fnote2.tree.TreeConfig"
+                          p:target="_self"
+                          p:sceneName="viewArticle"
+                          p:addOutLine="false"
+                          p:addParent="false"
+                          p:delEmpty="true">
+                    </bean>
+                </entry>
+                <entry key="editArticle">
+                    <bean class="fnote2.tree.TreeConfig"
+                          p:target=""
+                          p:sceneName="editArticle"
+                          p:addOutLine="false"
+                          p:addParent="false"
+                          p:delEmpty="false">
+                    </bean>
+                </entry>
+                <entry key="browser">
+                    <bean class="fnote2.tree.TreeConfig"
+                          p:target=""
+                          p:sceneName="browser"
+                          p:addOutLine="false"
+                          p:addParent="false"
+                          p:delEmpty="false">
+                    </bean>
+                </entry>
+            </map>
+        </property>
+    </bean>
+</beans>

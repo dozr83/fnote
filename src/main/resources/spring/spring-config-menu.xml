@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd"
+       default-autowire="byName">
+    <bean id="menuService" class="fnote2.menu.MenuService">
+        <property name="contextVariables">
+            <list>
+                <value>noteFileStr</value>
+            </list>
+        </property>
+        <property name="menuItems">
+            <list>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="网站安装向导" p:href="/deploy/toInit" p:roles="USER,ADMIN" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="添加" p:roles="USER" p:position="menu,siteMap"
+                  p:href="/articleMaintain/toAddBlog.do" p:condition="#isPC == 'true' || #noteFileStr != null"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="追加" p:roles="USER" p:position="menu,siteMap"
+                  p:href="/article/info?noteFileStr=$noteFileStr&amp;append=true" p:condition="#noteFileStr != null"/>
+
+                <bean class="fnote2.menu.MenuItemConfig" p:title="近期" p:href="/article/list?buId=lastEdit" p:roles="USER" p:position="menu,siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="用户管理" p:href="/user/listUser" p:roles="ADMIN" p:position="menu,siteMap"/>
+
+                <bean class="fnote2.menu.MenuItemConfig" p:title="浏览设置" p:href="/userConfig/toBrowserSet" p:roles="USER" p:position="down,siteMap"/>
+
+                <bean class="fnote2.menu.MenuItemConfig" p:title="个人设置" p:href="/userConfig/toPersonalSet" p:roles="USER" p:position="down,siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="数据备份" p:href="/backAdmin/backSite" p:roles="USER" p:position="down,siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="报表分析" p:href="/report/viewReport" p:roles="USER" p:position="down,siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="文件管理" p:href="/browser/list" p:roles="USER,ADMIN" p:position="down,siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="使用说明" p:href="/article/viewManual?id=-1" p:roles="USER" p:position="down,siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="注销" p:href="/login/loginOut" p:roles="USER,ADMIN" p:position="down,siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="查看ip黑名单" p:href="/ipBlack/list" p:roles="ADMIN" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="检查运行环境" p:href="/config/info" p:roles="ADMIN" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="查看时间日志" p:href="/log/timeLog.log" p:roles="ADMIN" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="检查文件差异" p:href="/ops/checkDirDiff" p:roles="USER,ADMIN" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="生成资料清单" p:href="/ops/checkVersion" p:roles="USER,ADMIN" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="Git" p:href="/ops/git" p:roles="USER,ADMIN" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="所有图片" p:href="/browser/listPic" p:roles="USER,ADMIN" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="目录tree" p:href="/article/catalogTree?buId=lastEdit" p:roles="USER" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="登陆" p:href="/login/toLogin" p:roles="USER" p:position="siteMap"/>
+                <bean class="fnote2.menu.MenuItemConfig" p:title="切换用户" p:href="/login/switchUser" p:roles="USER" p:position="down,siteMap"/>
+
+            </list>
+
+        </property>
+    </bean>
+</beans>

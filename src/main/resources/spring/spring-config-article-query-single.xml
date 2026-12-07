@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd"
+       default-autowire="byName">
+
+    <!--插件注册表：集中组装全部插件的过滤链/事件链-->
+    <bean id="pluginRegistry" class="fnote2.plugin.PluginRegistry"/>
+
+    <bean id="articleLoad" class="fnote2.article.query.ArticleLoadImpl">
+        <property name="articleRepository" ref="articleRepositoryFile"></property>
+        <property name="pathService" ref="pathService"></property>
+<!--        <property name="filters">-->
+<!--            <list>-->
+<!--                                <bean class="fnote2.article.GitArticleLoadFilter" p:articleRepository-ref="articleRepositoryFile"></bean>-->
+<!--            </list>-->
+<!--        </property>-->
+    </bean>
+    <bean id="articleViewQuery" class="fnote2.article.app.articleview.ArticleViewQueryImpl">
+        <property name="articleLoad" ref="articleLoad"></property>
+        <property name="filterList">
+            <!--渲染过滤链由 PluginRegistry 集中组装（插件见 fnote2.plugin 包）-->
+            <bean factory-bean="pluginRegistry" factory-method="viewFilters"/>
+        </property>
+    </bean>
+    <bean id="eventCenter" class="fnote2.common.event.EventCenter">
+        <property name="eventHandlers">
+            <!--事件处理链由 PluginRegistry 集中组装（插件见 fnote2.plugin 包）-->
+            <bean factory-bean="pluginRegistry" factory-method="eventHandlers"/>
+        </property>
+    </bean>
+
+</beans>
+

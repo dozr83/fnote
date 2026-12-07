@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd"
+       default-autowire="byName">
+    <bean id="fileAndDirPredicate" class="fnote2.common.util.FileAndDirPredicate">
+        <constructor-arg name="acceptDirOrFileNames">
+            <set>
+                <value>.idea</value>
+                <value>target</value>
+                <value>.DS_Store</value>
+                <value>.git</value>
+            </set>
+        </constructor-arg>
+        <constructor-arg name="acceptExtensions">
+            <set>
+                <value>iml</value>
+                <value>md5</value>
+            </set>
+        </constructor-arg>
+    </bean>
+    <bean id="userDataBackService" class="fnote2.application.ops.back.UserDataBackServiceImpl">
+        <property name="fileAndDirPredicate" ref="fileAndDirPredicate"></property>
+        <property name="userRepository" ref="userRepository"></property>
+        <property name="mailUtil2" ref="mailUtil2"></property>
+        <property name="pathService" ref="pathService"></property>
+    </bean>
+    <bean id="backUserDataJob" class="fnote2.application.ops.back.job.BackUserDataJob" init-method="startJob">
+        <property name="openBack" value="false"></property>
+        <property name="backSiteHour" value="20"></property>
+        <property name="backJobCache">
+            <bean class="fnote2.common.cache.FlyCacheJVM"></bean>
+        </property>
+        <property name="userDataBackService" ref="userDataBackService"></property>
+        <property name="userRepository" ref="userRepository"></property>
+    </bean>
+
+</beans>
+

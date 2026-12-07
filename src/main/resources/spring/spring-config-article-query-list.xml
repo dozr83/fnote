@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd"
+       default-autowire="byName">
+    <!--组件列表 start-->
+
+    <!--组件列表 end-->
+
+    <!--组件拼装-->
+    <bean id="articleQuery" class="fnote2.article.query.ArticleQueryImpl">
+        <property name="pathService" ref="pathService"></property>
+        <property name="articleRepository" ref="articleRepositoryFile"></property>
+        <property name="cplArticleFilterMap">
+            <!--单篇过滤链由 PluginRegistry 集中组装（插件见 fnote2.plugin 包）-->
+            <bean factory-bean="pluginRegistry" factory-method="singleFilterMap"/>
+        </property>
+        <property name="cplArticlesFilterMap">
+            <map>
+                <entry key="lastEdit">
+                    <list>
+                        <bean class="fnote2.domain.extension.impl.query.multi.SortByTimeFilter"/>
+                        <bean class="fnote2.domain.extension.impl.query.multi.LimitFilter" p:size="100"/>
+                    </list>
+                </entry>
+                <entry key="globalSearch">
+                    <list>
+                        <bean class="fnote2.domain.extension.impl.query.multi.SortByOrdernumFilter"/>
+                    </list>
+                </entry>
+                <!--  数据分析使用-->
+                <entry key="published">
+                    <list>
+                        <bean class="fnote2.domain.extension.impl.query.multi.SortByTimeFilter"/>
+                    </list>
+                </entry>
+            </map>
+        </property>
+    </bean>
+
+
+    <bean id="siteStatisticService" class="fnote2.application.analysis.SiteStatisticService">
+        <property name="articleRepository" ref="articleRepositoryFile"></property>
+        <property name="articleQuery" ref="articleQuery"/>
+    </bean>
+
+</beans>
+

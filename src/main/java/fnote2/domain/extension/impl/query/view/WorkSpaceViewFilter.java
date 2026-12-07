@@ -1,0 +1,27 @@
+package fnote2.domain.extension.impl.query.view;
+
+import fnote2.domain.consts.FlyConst;
+import fnote2.domain.entity.ArticleOrganize;
+import fnote2.domain.extension.query.ArticleViewFilter;
+import fnote2.domain.view.ArticleView;
+import fnote2.domain.config.FlyContext;
+
+/**
+ * @author dozr83
+ */
+public class WorkSpaceViewFilter implements ArticleViewFilter {
+    @Override
+    public void filter(ArticleView articleView, FlyContext flyContext) {
+        if (ArticleOrganize.WORKSPACE_COMPANY.equals(flyContext.getClientConfig().getWorkspace())) {
+            for (String notName : FlyConst.workNotDisplayFileNames) {
+                if (articleView.getCplArticle().getNoteFileStr().contains(notName)) {
+                    throw new RuntimeException("工作空间没有授权");
+                }
+            }
+            if (articleView.getCplArticle().getNoteFileStr().contains("9999")) {
+                throw new RuntimeException("工作空间没有授权");
+            }
+
+        }
+    }
+}
