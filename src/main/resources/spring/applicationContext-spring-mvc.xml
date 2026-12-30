@@ -32,12 +32,12 @@
     </bean>
 
     <beans profile="online">
-        <context:property-placeholder location="file:${flyRoot}/myBulldozer/.bulldozer/config/fly-common.properties,file:${flyRoot}/myBulldozer/.bulldozer/config/properties.online/fly.properties"/>
+        <context:property-placeholder location="file:/Volumes/HomeWork/8-FlyData/myBulldozer/.bulldozer/config/fly-common.properties,file:/Volumes/HomeWork/8-FlyData/myBulldozer/.bulldozer/config/properties.online/fly.properties"/>
     </beans>
     <beans profile="dev">
-        <context:property-placeholder location="file:${flyRoot}/myBulldozer/.bulldozer/config/fly-common.properties,file:${flyRoot}/myBulldozer/.bulldozer/config/properties.dev/fly.properties"/>
+        <context:property-placeholder location="file:/Volumes/HomeWork/8-FlyData/myBulldozer/.bulldozer/config/fly-common.properties,file:/Volumes/HomeWork/8-FlyData/myBulldozer/.bulldozer/config/properties.dev/fly.properties"/>
     </beans>
     <beans profile="dev_online_data">
-        <context:property-placeholder location="file:${flyRoot}/myBulldozer/.bulldozer/config/fly-common.properties,file:${flyRoot}/myBulldozer/.bulldozer/config/properties.dev_online_data/fly.properties"/>
+        <context:property-placeholder location="file:/Volumes/HomeWork/8-FlyData/myBulldozer/.bulldozer/config/fly-common.properties,file:/Volumes/HomeWork/8-FlyData/myBulldozer/.bulldozer/config/properties.dev_online_data/fly.properties"/>
     </beans>
 </beans>
