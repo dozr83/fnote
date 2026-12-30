@@ -12,10 +12,6 @@ import org.springframework.context.annotation.ImportResource;
 public class Fnote2Application {
 
     public static void main(String[] args) {
-        // 数据目录默认相对路径 ..（IDE 启动时使用）；BackTool 启动前会覆盖该属性
-        if (System.getProperty("flyRoot") == null) {
-            System.setProperty("flyRoot", "..");
-        }
         SpringApplication.run(Fnote2Application.class, args);
     }
 
