@@ -50,14 +50,8 @@ public class ArticleIndexCache {
     /** 列出 rootPath 下的文章：按用户目录建全量索引，查询时按 rootPath 过滤出对应子树 */
     public Stream<CplArticle> streamCplArticles(String pin, Path rootPath) {
         List<CplArticle> cplArticles = loadCplArticles(pin);
-        if (rootPath == null) {
-            return cplArticles.stream();
-        }
         String prefix = dirPrefix(rootPath);
-        return cplArticles.stream().filter(a -> {
-            String p = a.getNoteFileStr();
-            return p.equals(rootPath.toString()) || p.startsWith(prefix);
-        });
+        return cplArticles.stream().filter(article -> article.getNoteFileStr().startsWith(prefix));
     }
 
     /**
@@ -97,7 +91,7 @@ public class ArticleIndexCache {
     /** 扫用户目录比对 mtime/size，只解析新增或变化的文件 */
     private void refresh(String pin) {
         Path root = pathService.getUserDir(pin);
-        if (root == null || Files.notExists(root)) {
+        if (Files.notExists(root)) {
             //目录不在时保留原有缓存，不推进时间戳
             return;
         }
