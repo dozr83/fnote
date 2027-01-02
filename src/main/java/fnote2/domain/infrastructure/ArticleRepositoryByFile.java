@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -58,19 +59,21 @@ public class ArticleRepositoryByFile implements ArticleRepository {
     }
 
     @Override
-    public Stream<CplArticle> streamCplArticles(String pin, Path rootPath) {
+    public <R> R streamCplArticles(String pin, Path rootPath, Function<Stream<CplArticle>, R> action) {
         if (articleIndexCache != null) {
-            return articleIndexCache.streamCplArticles(pin, rootPath);
+            return articleIndexCache.streamCplArticles(pin, rootPath, action);
         }
         try {
             //用户目录不存在时直接返回空流（如 admin 从未写过文章，目录未创建）
             if (Files.notExists(rootPath)) {
-                return Stream.empty();
+                return action.apply(Stream.empty());
             }
-            return Files.walk(rootPath)
-                    .filter(ArticleRepositoryByFile::isArticleFile)
-                    .map(p -> ArticleRepositoryByFile.analysisCplArticle(p.toFile(), pin))
-                    .filter(Objects::nonNull);
+            try (Stream<Path> paths = Files.walk(rootPath)) {
+                return action.apply(paths
+                        .filter(ArticleRepositoryByFile::isArticleFile)
+                        .map(p -> ArticleRepositoryByFile.analysisCplArticle(p.toFile(), pin))
+                        .filter(Objects::nonNull));
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -266,11 +269,9 @@ public class ArticleRepositoryByFile implements ArticleRepository {
 
     @Override
     public CplArticle getCplArticleById4ViewById(String pin, Path rootPath, long id) {
-        List<CplArticle> cplArticles = this.streamCplArticles(pin, rootPath)
-                .filter(cplArticle -> {
-                    return cplArticle.getExtId() != null && id == cplArticle.getExtId();
-                })
-                .collect(Collectors.toList());
+        List<CplArticle> cplArticles = this.streamCplArticles(pin, rootPath, articles ->
+                articles.filter(cplArticle -> cplArticle.getExtId() != null && id == cplArticle.getExtId())
+                        .collect(Collectors.toList()));
         CplArticle cplArticle = cplArticles.size() > 0 ? cplArticles.get(0) : null;
         if (cplArticle == null) {
             return null;

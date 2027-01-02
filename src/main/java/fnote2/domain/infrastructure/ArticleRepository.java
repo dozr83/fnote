@@ -4,6 +4,7 @@ import fnote2.domain.entity.CplArticle;
 import fnote2.user.domain.entity.IdPin;
 
 import java.nio.file.Path;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
@@ -18,7 +19,8 @@ public interface ArticleRepository {
     void deleteCplArticleById(IdPin idPin);
 
 
-    Stream<CplArticle> streamCplArticles(String pin, Path rootPath);
+    /** 产生方持有并关闭 Files.walk 的资源，调用方在 action 里消费流（可 limit 短路） */
+    <R> R streamCplArticles(String pin, Path rootPath, Function<Stream<CplArticle>, R> action);
 
     String insertCplArticle(CplArticle cplArticle);
 

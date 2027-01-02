@@ -40,11 +40,11 @@ public class ArticleQueryImpl implements ArticleQuery {
 
         //遍历路径，执行查询,使用回调函数,在回调函数中执行扩展点，目的是一次遍历直接出结果
         Path path = getQueryArticlePaths(queryParam);
-        List<CplArticle> filteredArticles = articleRepository.streamCplArticles(queryParam.getPin(), path)
-                .limit(MAX_ARTICLES)
-                .map(a -> exeFilter4Article(a, queryParam))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        List<CplArticle> filteredArticles = articleRepository.streamCplArticles(queryParam.getPin(), path, articles ->
+                articles.limit(MAX_ARTICLES)
+                        .map(a -> exeFilter4Article(a, queryParam))
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toList()));
 
         //转换为展示对象
         return exeFilter4ArticleList(filteredArticles.stream(), queryParam)

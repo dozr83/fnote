@@ -22,6 +22,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
@@ -48,10 +49,10 @@ public class ArticleIndexCache {
     private final Map<String, Long> lastScanTimes = new HashMap<>();
 
     /** 列出 rootPath 下的文章：按用户目录建全量索引，查询时按 rootPath 过滤出对应子树 */
-    public Stream<CplArticle> streamCplArticles(String pin, Path rootPath) {
+    public <R> R streamCplArticles(String pin, Path rootPath, Function<Stream<CplArticle>, R> action) {
         List<CplArticle> cplArticles = loadCplArticles(pin);
         String prefix = dirPrefix(rootPath);
-        return cplArticles.stream().filter(article -> article.getNoteFileStr().startsWith(prefix));
+        return action.apply(cplArticles.stream().filter(article -> article.getNoteFileStr().startsWith(prefix)));
     }
 
     /**
