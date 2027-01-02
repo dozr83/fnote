@@ -37,9 +37,28 @@
         <property name="defaultUserArticlePwd" value="${defaultUserArticlePwd}"></property>
     </bean>
 
+    <!-- 文章索引缓存：SQLite 单文件库 + MyBatis -->
+    <bean id="articleIndexDataSource" class="org.sqlite.SQLiteDataSource">
+        <property name="url"
+                  value="#{'jdbc:sqlite:' + pathService.getConfigDir().resolve('articleIndex.db')}"></property>
+    </bean>
+    <bean id="articleSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="articleIndexDataSource"></property>
+        <property name="mapperLocations" value="classpath:mapper/ArticleIndexDao.xml"></property>
+    </bean>
+    <bean id="articleIndexDao" class="org.mybatis.spring.mapper.MapperFactoryBean">
+        <property name="mapperInterface"
+                  value="fnote2.domain.infrastructure.dao.ArticleIndexDao"></property>
+        <property name="sqlSessionFactory" ref="articleSqlSessionFactory"></property>
+    </bean>
+    <bean id="articleIndexCache" class="fnote2.domain.infrastructure.ArticleIndexCache">
+        <property name="pathService" ref="pathService"></property>
+        <property name="articleIndexDao" ref="articleIndexDao"></property>
+    </bean>
     <bean id="articleRepositoryFile" name="articleNoteRepositoryFile"
           class="fnote2.domain.infrastructure.ArticleRepositoryByFile">
         <property name="pathService" ref="pathService"></property>
+        <property name="articleIndexCache" ref="articleIndexCache"></property>
     </bean>
     <bean id="treeFactory" class="fnote2.tree.TreeFactory">
         <property name="pathService" ref="pathService"></property>

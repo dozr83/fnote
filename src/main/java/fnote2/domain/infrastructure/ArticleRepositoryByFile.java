@@ -31,6 +31,7 @@ public class ArticleRepositoryByFile implements ArticleRepository {
     private static final Logger log = LoggerFactory.getLogger(ArticleRepositoryByFile.class);
     //控制修改的时候是否使用缓存
     private PathService pathService;
+    private ArticleIndexCache articleIndexCache;
     private static final String PATH_DRAFT = "draft";
     private static final String MD_SPLIT_START = "<!-- " + "-~".repeat(10);
     private static final String MD_SPLIT_END = "-->";
@@ -58,24 +59,27 @@ public class ArticleRepositoryByFile implements ArticleRepository {
 
     @Override
     public Stream<CplArticle> streamCplArticles(String pin, Path rootPath) {
+        if (articleIndexCache != null) {
+            return articleIndexCache.streamCplArticles(pin, rootPath);
+        }
         try {
             //用户目录不存在时直接返回空流（如 admin 从未写过文章，目录未创建）
             if (Files.notExists(rootPath)) {
                 return Stream.empty();
             }
             return Files.walk(rootPath)
-                    .filter(p -> !p.getFileName().toString().equals("draft"))
-                    .filter(p -> {
-                        //通过扩展名来识别文章
-                        var fname = p.getFileName().toString();
-                        //解析文章
-                        return fname.endsWith(".flyNote") || fname.endsWith(".md");
-                    })
+                    .filter(ArticleRepositoryByFile::isArticleFile)
                     .map(p -> ArticleRepositoryByFile.analysisCplArticle(p.toFile(), pin))
                     .filter(Objects::nonNull);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /** 通过文件名识别文章：跳过 draft，只认 .flyNote / .md */
+    public static boolean isArticleFile(Path path) {
+        String name = path.getFileName().toString();
+        return !name.equals(PATH_DRAFT) && (name.endsWith(".flyNote") || name.endsWith(".md"));
     }
 
 
@@ -267,7 +271,16 @@ public class ArticleRepositoryByFile implements ArticleRepository {
                     return cplArticle.getExtId() != null && id == cplArticle.getExtId();
                 })
                 .collect(Collectors.toList());
-        return cplArticles.size() > 0 ? cplArticles.get(0) : null;
+        CplArticle cplArticle = cplArticles.size() > 0 ? cplArticles.get(0) : null;
+        if (cplArticle == null) {
+            return null;
+        }
+        if (articleIndexCache != null) {
+            //正文直接读磁盘单文件，保证内容实时正确
+            File file = new File(cplArticle.getNoteFileStr());
+            return file.exists() ? analysisCplArticle(file, pin) : null;
+        }
+        return cplArticle;
     }
 
     /**
@@ -429,5 +442,9 @@ public class ArticleRepositoryByFile implements ArticleRepository {
 
     public void setPathService(PathService pathService) {
         this.pathService = pathService;
+    }
+
+    public void setArticleIndexCache(ArticleIndexCache articleIndexCache) {
+        this.articleIndexCache = articleIndexCache;
     }
 }
