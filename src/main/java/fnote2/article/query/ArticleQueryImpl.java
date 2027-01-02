@@ -12,10 +12,10 @@ import fnote2.common.util.RepositoryException;
 import org.apache.commons.lang3.StringUtils;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -38,17 +38,13 @@ public class ArticleQueryImpl implements ArticleQuery {
     public List<ArticleView4List> queryShortArticleViews(ArticleQueryParam queryParam) throws RepositoryException {
         FlyPreconditions.requireNotEmpty(queryParam, "QueryParam must not be null or empty");
 
-        //定义查询结果
-        final List<CplArticle> filteredArticles = new ArrayList<>();
-
-
         //遍历路径，执行查询,使用回调函数,在回调函数中执行扩展点，目的是一次遍历直接出结果
         Path path = getQueryArticlePaths(queryParam);
-        articleRepository.streamCplArticles(queryParam.getPin(), path)
+        List<CplArticle> filteredArticles = articleRepository.streamCplArticles(queryParam.getPin(), path)
                 .limit(MAX_ARTICLES)
                 .map(a -> exeFilter4Article(a, queryParam))
                 .filter(Objects::nonNull)
-                .forEach(filteredArticles::add);
+                .collect(Collectors.toList());
 
         //转换为展示对象
         return exeFilter4ArticleList(filteredArticles.stream(), queryParam)
